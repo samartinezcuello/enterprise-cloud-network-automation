@@ -220,6 +220,11 @@ The KMS key used for the flow logs stays in "pending deletion" for 7 days (the m
 - [x] VPC Flow Logs (KMS-encrypted, custom format)
 - [x] Two spokes with dedicated Transit Gateway route tables (segmentation)
 - [x] Post-deploy verification with Python/boto3
-- [ ] Post-deploy verification with Ansible
 - [ ] Centralized inspection of spoke-to-spoke traffic (inspection VPC with appliance mode)
 - [ ] Approval-gated apply/destroy from GitHub Actions using OIDC (no stored credentials)
+
+
+## Related projects
+
+- [network-automation-lab](https://github.com/samartinezcuello/network-automation-lab): EVPN-VXLAN data center fabric (FRRouting and Nokia SR Linux) driven by a YAML data model, Jinja2 and Ansible, with validation of the operational state against that model. The same idea as `verify_connectivity.py` here: check what is deployed against what was intended.
+- [cpu-quota-kubernetes](https://github.com/samartinezcuello/cpu-quota-kubernetes): CronJobs that enforce a CPU quota per Kubernetes namespace (M.Sc. thesis project).

@@ -2,7 +2,7 @@
 
 Hub-and-spoke network on AWS built entirely with Terraform: a shared **hub / egress VPC**, two **spoke VPCs** that are isolated from each other, and an **AWS Transit Gateway** with dedicated route tables that enforces the segmentation. It includes optional **centralized internet egress** through a NAT Gateway, SSM-only instance access (no SSH), KMS-encrypted **VPC Flow Logs**, a CI pipeline (format, validation, TFLint and Checkov) and a Python/boto3 script that verifies the deployment after every `apply`.
 
-> **Status:** lab project, work in progress. See the roadmap for what is done and what is next.
+> **Status:** lab project, verified end to end on AWS (2026-11-28) in both segmentation modes. See "Verified results" and the roadmap for what is next.
 
 ## Architecture
 
@@ -167,6 +167,38 @@ cd .. && python scripts/verify_connectivity.py
 ```
 
 Run it again with `-var="allow_spoke_to_spoke=true"` to check the opposite policy.
+
+## Verified results
+
+Tested end to end on AWS on 2026-11-28, with the full configuration
+(`enable_nat_gateway=true`, `deploy_test_instance=true`) in both policy modes.
+`verify_connectivity.py` passed all 25 checks in each mode. Excerpt, resource IDs omitted:
+
+**Default: spokes isolated**
+
+```
+[PASS] TGW spokes table, route to spoke a   10.1.0.0/16: blackhole (expected blackhole)
+[PASS] TGW spokes table, route to spoke b   10.2.0.0/16: blackhole (expected blackhole)
+[PASS] Centralized egress spoke a via hub NAT   exits as the NAT EIP
+[PASS] Centralized egress spoke b via hub NAT   exits as the NAT EIP
+[PASS] Isolation a -> b   ping blocked (expected blocked)
+[PASS] Isolation b -> a   ping blocked (expected blocked)
+```
+
+**`allow_spoke_to_spoke = true`**
+
+```
+[PASS] TGW spokes table, route to spoke a   10.1.0.0/16: active (expected active)
+[PASS] TGW spokes table, route to spoke b   10.2.0.0/16: active (expected active)
+[PASS] Isolation a -> b   ping works (expected works)
+[PASS] Isolation b -> a   ping works (expected works)
+```
+
+Transit Gateway `spokes` route table in both modes (blackholes on the left, propagated routes on the right):
+
+| Isolated | Allowed |
+|---|---|
+| ![spokes table, isolated](docs/images/tgw-spokes-isolated.png) | ![spokes table, allowed](docs/images/tgw-spokes-allowed.png) |
 
 ## Cost and cleanup
 
